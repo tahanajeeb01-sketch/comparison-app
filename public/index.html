@@ -367,6 +367,47 @@
             return array[Math.floor(Math.random() * array.length)];
         }
 
+        // API functions
+        async function saveProgress(problemId, solved, timeTaken, attempts) {
+            try {
+                const response = await fetch('/api/progress', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: 'anonymous', // For now, use anonymous
+                        problem_id: problemId,
+                        solved: solved,
+                        time_taken: timeTaken,
+                        attempts: attempts
+                    })
+                });
+                if (!response.ok) {
+                    console.error('Failed to save progress');
+                }
+            } catch (error) {
+                console.error('Error saving progress:', error);
+            }
+        }
+
+        async function loadProblems(difficulty = 'medium') {
+            try {
+                const response = await fetch(`/api/problems?difficulty=${difficulty}`);
+                if (response.ok) {
+                    const problems = await response.json();
+                    return problems;
+                }
+            } catch (error) {
+                console.error('Error loading problems:', error);
+            }
+            return null;
+        }
+
+        let currentProblemId = null;
+        let problemStartTime = null;
+        let attempts = 0;
+
         function generateProblem() {
             const names = ['Jack', 'Jill', 'Sam', 'Emma', 'Noah', 'Mia', 'Ava', 'Liam', 'Olivia', 'Ethan'];
             const items = ['apples', 'cookies', 'marbles', 'books', 'stars', 'balls', 'cars', 'pencils'];
@@ -387,7 +428,10 @@
             }
 
             currentProblemText = text;
+            currentProblemId = Date.now(); // Simple ID for now
             currentState = null;
+            problemStartTime = Date.now();
+            attempts = 0;
             problemDisplay.innerHTML = safeText(text);
             resetDisplay();
             answerButton.disabled = false;
@@ -508,6 +552,10 @@
                 renderArithmetic(state);
                 element.dataset.rendered = 'true';
                 element.style.cursor = 'default';
+                // Problem solved - save progress
+                const timeTaken = Math.floor((Date.now() - problemStartTime) / 1000);
+                attempts += 1;
+                saveProgress(currentProblemId, true, timeTaken, attempts);
                 return;
             }
         }

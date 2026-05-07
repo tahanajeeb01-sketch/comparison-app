@@ -1,0 +1,5 @@
+node_modules/
+comparison_problems.db
+*.zip
+npm-debug.log*
+.DS_Store
