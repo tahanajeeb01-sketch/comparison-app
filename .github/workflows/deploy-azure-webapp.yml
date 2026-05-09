@@ -19,8 +19,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install dependencies
-        run: npm ci
+      # Do not build node_modules on Linux runner for a Windows Web App.
+      # Let Kudu/App Service restore dependencies during deployment.
+      - name: Ensure clean deploy package
+        run: rm -rf node_modules
 
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
